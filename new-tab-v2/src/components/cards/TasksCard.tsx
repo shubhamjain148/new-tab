@@ -4,11 +4,11 @@ import { api, type Task } from "@/lib/api"
 export function TasksCard() {
   const { data: todo } = useQuery({
     queryKey: ["tasks", "todo"],
-    queryFn: () => api.tasks("todo"),
+    queryFn: () => api.tasks({ status: "todo" }),
   })
   const { data: inProg } = useQuery({
     queryKey: ["tasks", "in_progress"],
-    queryFn: () => api.tasks("in_progress"),
+    queryFn: () => api.tasks({ status: "in_progress" }),
   })
   const { data: projects } = useQuery({
     queryKey: ["projects"],

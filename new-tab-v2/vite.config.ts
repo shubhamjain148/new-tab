@@ -13,6 +13,14 @@ export default defineConfig({
       "@": path.resolve(__dirname, "./src"),
     },
   },
+  build: {
+    rollupOptions: {
+      input: {
+        newtab: "index.html",
+        tasks: "tasks.html",
+      },
+    },
+  },
   server: {
     port: 5173,
     strictPort: true,
