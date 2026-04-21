@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <title>Task Manager</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;0,6..96,500;0,6..96,700;1,6..96,400;1,6..96,500&family=JetBrains+Mono:wght@300;400;500&family=Google+Sans+Code:ital,wght@0,300..800;1,300..800&display=swap"
+    />
+    <link rel="stylesheet" href="newtab.css" />
+    <link rel="stylesheet" href="tasks.css" />
+    <link rel="stylesheet" href="wterm-embed.css" />
+    <script src="wterm-embed.js"></script>
+  </head>
+  <body class="tasks-body" data-view="kanban">
+    <div class="grain" aria-hidden="true"></div>
+
+    <header class="chrome tasks-chrome">
+      <div class="chrome-left">
+        <a class="chrome-back" href="newtab.html" id="chrome-back">← NEW TAB</a>
+        <span class="chrome-sep" aria-hidden="true">·</span>
+        <span class="chrome-label" id="chrome-crumb">TASK MANAGER</span>
+      </div>
+      <div class="chrome-center">
+        <div class="project-picker" id="project-picker">
+          <button class="project-picker-trigger" id="project-picker-btn" type="button">
+            <span class="picker-dot" aria-hidden="true"></span>
+            <span class="picker-label" id="picker-current">No project</span>
+            <span class="picker-caret" aria-hidden="true">▾</span>
+          </button>
+          <div class="project-picker-menu" id="project-picker-menu" hidden>
+            <ul class="picker-list" id="picker-list"></ul>
+            <div class="picker-foot">
+              <button class="mini-btn primary" id="picker-new" type="button">+ NEW PROJECT</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="chrome-right">
+        <span class="chrome-meta" id="server-state-chip">SERVER · CHECKING</span>
+        <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Toggle theme">
+          <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true">
+            <circle cx="12" cy="12" r="4.5" fill="none" stroke="currentColor" stroke-width="1.2" />
+            <g stroke="currentColor" stroke-width="1.2" stroke-linecap="round">
+              <line x1="12" y1="2.5" x2="12" y2="5" />
+              <line x1="12" y1="19" x2="12" y2="21.5" />
+              <line x1="2.5" y1="12" x2="5" y2="12" />
+              <line x1="19" y1="12" x2="21.5" y2="12" />
+              <line x1="4.8" y1="4.8" x2="6.6" y2="6.6" />
+              <line x1="17.4" y1="17.4" x2="19.2" y2="19.2" />
+              <line x1="4.8" y1="19.2" x2="6.6" y2="17.4" />
+              <line x1="17.4" y1="6.6" x2="19.2" y2="4.8" />
+            </g>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- ============================================================ -->
+    <!-- KANBAN VIEW                                                  -->
+    <!-- ============================================================ -->
+    <main class="view view-kanban" id="view-kanban">
+      <div class="kanban-toolbar">
+        <h1 class="kanban-title" id="kanban-title">—</h1>
+        <p class="kanban-sub" id="kanban-sub">Drag a card between columns to change its status.</p>
+        <div class="kanban-actions">
+          <button class="ghost-btn" id="btn-edit-project" type="button">Edit project</button>
+          <button class="primary-btn" id="btn-new-task" type="button" disabled>+ NEW TASK</button>
+        </div>
+      </div>
+
+      <div class="kanban-board" id="kanban-board">
+        <section class="kanban-col" data-status="todo">
+          <header class="kanban-col-head">
+            <span class="col-label">TO DO</span>
+            <span class="col-count" data-count>0</span>
+          </header>
+          <div class="kanban-col-body" data-drop="todo" tabindex="0"></div>
+        </section>
+        <section class="kanban-col kanban-col--active" data-status="in_progress">
+          <header class="kanban-col-head">
+            <span class="col-label">IN PROGRESS</span>
+            <span class="col-count" data-count>0</span>
+          </header>
+          <div class="kanban-col-body" data-drop="in_progress" tabindex="0"></div>
+        </section>
+        <section class="kanban-col" data-status="blocked">
+          <header class="kanban-col-head">
+            <span class="col-label">BLOCKED</span>
+            <span class="col-count" data-count>0</span>
+          </header>
+          <div class="kanban-col-body" data-drop="blocked" tabindex="0"></div>
+        </section>
+        <section class="kanban-col kanban-col--done" data-status="done">
+          <header class="kanban-col-head">
+            <span class="col-label">DONE</span>
+            <span class="col-count" data-count>0</span>
+          </header>
+          <div class="kanban-col-body" data-drop="done" tabindex="0"></div>
+        </section>
+      </div>
+
+      <div class="kanban-empty" id="kanban-empty" hidden>
+        <p class="ke-title">Nothing here yet.</p>
+        <p class="ke-hint">Create a project, point it at a repo folder, and start adding tasks.</p>
+        <button class="primary-btn" id="empty-new-project" type="button" style="margin-top: var(--space-md)">+ NEW PROJECT</button>
+      </div>
+    </main>
+
+    <!-- ============================================================ -->
+    <!-- FOCUS VIEW (terminal-dominant)                               -->
+    <!-- ============================================================ -->
+    <main class="view view-focus" id="view-focus" hidden>
+      <div class="focus-chrome">
+        <button class="focus-back" id="focus-back" type="button">← BOARD</button>
+        <span class="focus-crumb" id="focus-crumb">—</span>
+        <span class="focus-spacer"></span>
+        <span class="focus-pill" id="focus-branch">—</span>
+        <span class="focus-pill focus-pill--status" id="focus-status-pill">—</span>
+        <div class="focus-term-actions">
+          <button class="mini-btn" id="term-start-btn" type="button">START</button>
+          <button class="mini-btn" id="term-reattach-btn" type="button" style="display:none">REATTACH</button>
+          <button class="mini-btn" id="term-stop-btn" type="button" style="display:none">STOP</button>
+          <button class="mini-btn" id="sidecar-toggle" type="button">INFO</button>
+        </div>
+      </div>
+
+      <div class="focus-body">
+        <div class="focus-terminal" id="terminal-host">
+          <p class="terminal-empty">
+            Click <strong>START</strong> (or drag this task to <strong>IN PROGRESS</strong> on the board)
+            to spawn a tmux session and drop <code>claude</code> into a fresh git worktree.
+          </p>
+        </div>
+
+        <aside class="focus-sidecar" id="focus-sidecar" hidden>
+          <header class="sidecar-head">
+            <span class="pane-no">INFO</span>
+            <span class="pane-label">TASK</span>
+            <span class="save-state" id="save-state"></span>
+          </header>
+          <div class="sidecar-body" id="sidecar-body"></div>
+        </aside>
+      </div>
+    </main>
+
+    <!-- ============================================================ -->
+    <!-- PROJECT-EDIT VIEW                                            -->
+    <!-- ============================================================ -->
+    <main class="view view-project" id="view-project" hidden>
+      <div class="project-chrome">
+        <button class="focus-back" id="project-back" type="button">← BOARD</button>
+        <span class="focus-crumb" id="project-crumb">PROJECT</span>
+      </div>
+      <div class="project-body" id="project-body"></div>
+    </main>
+
+    <!-- ============================================================ -->
+    <!-- Modals                                                       -->
+    <!-- ============================================================ -->
+    <div class="modal-backdrop" id="prompt-modal" hidden>
+      <div class="modal" role="dialog" aria-modal="true">
+        <div class="modal-head">
+          <span class="pane-no">GEN</span>
+          <span class="pane-label">GENERATED PROMPT</span>
+          <button class="mini-btn" id="prompt-copy" type="button">COPY</button>
+          <button class="mini-btn" id="prompt-close" type="button">×</button>
+        </div>
+        <textarea class="prompt-textarea" id="prompt-textarea" spellcheck="false" readonly></textarea>
+        <p class="prompt-hint">Auto-sent into tmux when status flips to In progress. Manual copy for pasting elsewhere.</p>
+      </div>
+    </div>
+
+    <div class="modal-backdrop" id="project-modal" hidden>
+      <div class="modal modal-sm" role="dialog" aria-modal="true">
+        <div class="modal-head">
+          <span class="pane-no">NEW</span>
+          <span class="pane-label">PROJECT</span>
+          <button class="mini-btn" id="project-modal-close" type="button">×</button>
+        </div>
+        <div class="form-grid">
+          <label class="field">
+            <span class="field-label">PROJECT FOLDER</span>
+            <div class="path-row">
+              <input id="new-project-path" type="text" placeholder="Click Browse to pick a folder" readonly />
+              <button class="mini-btn primary" id="new-project-browse" type="button">BROWSE…</button>
+            </div>
+            <span class="field-hint" id="new-project-detected">We'll auto-detect the git remote and make this your first repo.</span>
+          </label>
+          <label class="field">
+            <span class="field-label">NAME</span>
+            <input id="new-project-name" type="text" placeholder="e.g. OptionX" />
+          </label>
+          <label class="field">
+            <span class="field-label">DESCRIPTION</span>
+            <input id="new-project-desc" type="text" placeholder="one-liner" />
+          </label>
+          <label class="field">
+            <span class="field-label">FIRST REPO CATEGORY</span>
+            <select id="new-project-category">
+              <option value="frontend">Frontend</option>
+              <option value="backend">Backend</option>
+              <option value="mobile">Mobile</option>
+              <option value="other" selected>Other</option>
+            </select>
+          </label>
+        </div>
+        <div class="modal-actions">
+          <button class="ghost-btn" id="project-modal-cancel" type="button">Cancel</button>
+          <button class="primary-btn" id="project-modal-create" type="button">Create</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-backdrop" id="reset-modal" hidden>
+      <div class="modal modal-sm" role="dialog" aria-modal="true">
+        <div class="modal-head">
+          <span class="pane-no">DANGER</span>
+          <span class="pane-label">RESET ALL DATA</span>
+          <button class="mini-btn" id="reset-modal-close" type="button">×</button>
+        </div>
+        <p class="reset-warning">
+          Wipes every project, repo, task, cached API response. Kills every
+          <code>chromext-task-*</code> tmux session and removes every worktree under
+          <code>~/.new-tab/worktrees</code>. No undo.
+        </p>
+        <label class="field">
+          <span class="field-label">TYPE "RESET" TO CONFIRM</span>
+          <input id="reset-confirm-input" type="text" autocomplete="off" />
+        </label>
+        <div class="modal-actions">
+          <button class="ghost-btn" id="reset-modal-cancel" type="button">Cancel</button>
+          <button class="danger-btn" id="reset-modal-confirm" type="button" disabled>Wipe everything</button>
+        </div>
+      </div>
+    </div>
+
+    <footer class="chrome-footer">
+      <span class="chrome-meta" id="stat-projects">—</span>
+      <span class="chrome-sep" aria-hidden="true">·</span>
+      <span class="chrome-meta" id="stat-tasks">—</span>
+      <button class="chrome-reset-btn" id="reset-btn" type="button">RESET</button>
+      <span class="chrome-meta chrome-right-meta">TASKS · 0.3.0</span>
+    </footer>
+
+    <script src="tasks.js" type="module"></script>
+  </body>
+</html>

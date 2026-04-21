@@ -1,0 +1,273 @@
+[2026-04-21 11:31] scaffold: created new-tab/ and server/ directories
+[2026-04-21 11:31] research: ultrahuman API endpoint captured
+    URL   https://partner.ultrahuman.com/api/v1/partner/daily_metrics?date=YYYY-MM-DD
+    AUTH  header `Authorization: <token>` (raw token, no Bearer prefix)
+    KEYS  hr, hrv, steps, sleep_score, total_sleep, deep_sleep, rem_sleep,
+          light_sleep, recovery_index, movement_index, active_minutes,
+          spo2, vo2_max, avg_sleep_hrv, night_rhr, sleep_rhr, glucose,
+          metabolic_score, temp, motion, ...
+[2026-04-21 11:31] research: claude session file schema captured
+    PATH  ~/.claude/projects/<slug>/<sessionId>.jsonl
+    SLUG  cwd with `/` → `-`, leading `-` (e.g. -Users-shubhjai-Documents)
+    SHAPE each line is JSON with fields: type, sessionId, cwd, message.model,
+          timestamp. Live sessions = mtime within last ~3 min.
+[2026-04-21 11:50] server: server.ts written
+    endpoints: /api/health, /api/vitals, /api/prs, /api/claude-sessions
+    port: 47321
+    GitHub: uses `gh` CLI (you're already authed as shubhamjain148)
+    Ultrahuman: https://partner.ultrahuman.com/api/v1/partner/daily_metrics
+                header `Authorization: <raw token>`
+    Claude sessions: scans ~/.claude/projects/*/*.jsonl for mtime within 180s
+[2026-04-21 11:50] server: package.json, tsconfig.json, .env.example written
+[2026-04-21 11:50] server: launchctl plist (optional auto-start) written
+[2026-04-21 11:50] server: .env placeholder written — UH_TOKEN needs to be
+                   filled in before /api/vitals will work
+[2026-04-21 11:52] extension: manifest.json (MV3, new-tab override) written
+[2026-04-21 11:52] extension: newtab.html / newtab.css / newtab.js written
+    design: warm amber-tinted neutrals (OKLCH), Bodoni Moda + JetBrains Mono,
+            dark default + light cream toggle, 5 cards
+            (operator / session / vitals / prs / claude-sessions)
+[2026-04-21 11:52] next: (1) paste UH_TOKEN into server/.env,
+                         (2) bun install && bun run server.ts,
+                         (3) chrome://extensions → Load unpacked new-tab/
+[2026-04-21 11:55] verify: bun install passed (4 packages, 1.4s)
+[2026-04-21 11:55] verify: server booted on 127.0.0.1:47321 (pid tracked in /tmp/chromext-server.log)
+[2026-04-21 11:55] verify: /api/health          -> 200 OK
+[2026-04-21 11:55] verify: /api/prs             -> 200, phoenix 6 mine / 11 others,
+                                                         pegasus 2 mine / 11 others
+[2026-04-21 11:55] verify: /api/claude-sessions -> 200, 2 active sessions detected
+                                                   (this one + a cline/optra worktree)
+[2026-04-21 11:55] verify: /api/vitals          -> 503 UH_TOKEN not set  (waiting on token)
+[2026-04-21 11:56] fix:    removed directory-mtime pre-filter in claude-sessions
+                           handler — macOS doesn't bump dir mtime on file append
+[2026-04-21 11:57] polish: project names now "parent/last" (e.g. chrom-extensions/server)
+                           instead of just "server"
+[2026-04-21 11:58] ready:  server is live; extension ready to load unpacked.
+                           When UH_TOKEN is set, restart the server and /api/vitals will work.
+[2026-04-21 12:05] verify: UH_TOKEN set; /api/vitals returns 200 OK (~98 KB).
+[2026-04-21 12:05] shape:  real UH response is nested:
+                           response.data.data.metrics["YYYY-MM-DD"] -> list[17] of {type, object}
+                           server proxies it as-is; client extracts.
+[2026-04-21 12:06] client: rewrote extractVitals() to walk the real shape:
+                           steps     = item(type=steps).object.total
+                           hr        = item(type=hr).object.last_reading (fallback: sleep avg_hr)
+                           hrv       = item(type=hrv).object.avg
+                           recovery  = item(type=recovery_index).object.value
+                           movement  = item(type=movement_index).object.value
+                           active_m  = item(type=active_minutes).object.value
+                           sleepH    = sleep.quick_metrics[type=total_sleep].value / 3600
+                           sleepEff  = sleep.quick_metrics[type=sleep_efic].value
+[2026-04-21 12:06] verify: today's values look right — steps 651, HR 94 bpm,
+                           sleep 6.4h, HRV 59ms, recovery 85/100, sleepEfic 82%.
+[2026-04-21 12:07] remain: load unpacked extension, open a new tab, confirm render.
+                   server pid is alive; just reload extension (the JS change
+                   only affects the client, server didn't need a restart).
+
+[2026-04-21 12:40] expand: project management tool (scope grew with follow-ups)
+[2026-04-21 12:40] db:     SQLite via bun:sqlite at server/data.db
+                           tables: api_cache, projects, repos, tasks
+                           seeds: project "OptionX" + repos phoenix(frontend) + pegasus(backend)
+[2026-04-21 12:40] server: added CRUD endpoints
+                           /api/projects   GET POST  and /api/projects/:id GET PATCH DELETE
+                           /api/projects/:id/repos  POST
+                           /api/repos/:id  PATCH DELETE
+                           /api/tasks      GET POST  and /api/tasks/:id GET PATCH DELETE
+                           /api/tasks/:id/prompt  POST  → generated markdown prompt
+                           /api/skills     GET       → enumerates SKILL.md under ~/.claude
+                                                       (returned 133 skills)
+[2026-04-21 12:40] cache:  all UH + gh responses cached in SQLite (5-min TTL default)
+                           GET /api/vitals and /api/prs serve cache when fresh
+                           POST /api/refresh?target=vitals|prs|all forces refetch
+                           background loop runs every 300s to warm caches
+                           response now includes _cache: {source,ageSeconds,...}
+[2026-04-21 12:45] sess:   /api/claude-sessions now returns enriched rows
+                           - shortCwd       (~-prefixed path)
+                           - isWorktree + worktreeId + repoHint (for /worktrees/ paths)
+                           - matchedRepo + matchedProject (via repos.local_path startsWith)
+                           new endpoint: POST /api/open-in-cursor  body:{path}
+                           tries `cursor <path>`, falls back to `open -a Cursor`
+[2026-04-21 12:50] ui:     tasks.html full-page project manager
+                           three panes: projects list | tasks list + status filters | editor
+                           editor: title, status, priority, due, description
+                                   repo checkboxes, skills chip input w/ autocomplete
+                                   linked PRs (URL chips) + active sessions (checkbox list)
+                                   "Generate prompt" modal w/ copy-to-clipboard
+                           project editor: name, description, repos (inline CRUD),
+                                           repo soul textarea (per-repo context for prompts)
+[2026-04-21 12:52] ui:     new-tab now has 6 cards: 01-operator, 02-session, 03-vitals,
+                           04-prs, 05-tasks (new), 06-claude. "MANAGE →" opens tasks.html.
+                           footer adds "↻ REFRESH" button (force-refetches caches).
+                           Claude sessions show worktree badge + CURSOR button.
+
+[2026-04-21 12:55] verify: end-to-end smoke-tested
+                           - server v0.2.0 boots; db seeds project; bg refresh primes caches
+                           - /api/prs 1st hit source=live, 2nd source=cache
+                           - /api/vitals cached, _cache meta included
+                           - /api/tasks POST creates task, /api/tasks/:id/prompt generates
+                             markdown prompt grouped by frontend/backend/mobile with repo souls
+                           - /api/skills returns 133 skills from ~/.claude
+                           - /api/claude-sessions enriched w/ worktree + matchedRepo
+                           - cursor CLI at /usr/local/bin/cursor (verified)
+
+[2026-04-21 12:58] pending: wterm/tmux integration (task #14)
+                            see README-wterm-plan section below — significant lift,
+                            needs user decision on build-step + lifecycle before I start.
+
+[2026-04-21 13:10] user decisions:
+                   - build step: yes (bun build)
+                   - lifecycle: auto-spawn tmux on status → in_progress
+                   - first command: auto-start `claude --permission-mode bypassPermissions`
+[2026-04-21 13:15] build:  added new-tab/package.json (@wterm/dom)
+                           new-tab/src/wterm-embed.ts exposes WTerm + WebSocketTransport
+                           `bun run build` -> wterm-embed.js (40.6 KB) + wterm-embed.css (3 KB)
+[2026-04-21 13:18] server: added node-pty (FAILED to load in Bun due to native binding)
+                           fell back to `script -q /dev/null tmux attach-session -t X`
+                           as the PTY wrapper (works on macOS BSD script).
+[2026-04-21 13:22] server: tasks table migrated: + tmux_session, terminal_started_at
+                           tmuxSessionName(id) = "chromext-task-<id>"
+                           startTaskTerminal() creates tmux (detached) at repo local_path,
+                             writes prompt to /tmp/chromext-prompts/task-<id>.md,
+                             sends `claude --permission-mode bypassPermissions "$(cat ...)"`
+[2026-04-21 13:25] server: new REST + WS routes
+                           POST   /api/tasks/:id/terminal  → start (idempotent)
+                           DELETE /api/tasks/:id/terminal  → kill
+                           GET    /api/tasks/:id/terminal  → {alive, session, startedAt}
+                           WS     /ws/task/:id             → terminal bytes
+                           WS control frames: {t:'data',d:str} and {t:'resize',cols,rows}
+[2026-04-21 13:28] hook:   PATCH /api/tasks/:id with status=in_progress auto-spawns
+                           the tmux session (only if not already alive).
+[2026-04-21 13:30] manifest: CSP now allows 'wasm-unsafe-eval' for wterm WASM and
+                             ws://127.0.0.1:47321 for the terminal websocket.
+[2026-04-21 13:32] verify: tmux create + prompt write + send-keys round-tripped OK
+                   via curl; tmux pane shows the staged `claude --permission-mode ...`.
+                   ws upgrade path wired; extension must be reloaded to pick up new
+                   manifest (CSP 'wasm-unsafe-eval' needed for WASM load).
+[2026-04-21 13:35] known limits: resize via `tmux resize-window` (hot-resize only,
+                   not per-client); stty/TIOCSWINSZ through `script` wrapper not
+                   forwarded. OK for v1 (hard-coded 120x32 initial size).
+
+[2026-04-21 13:45] bug:    user reported WTERM loaded but terminal empty + WS closed.
+                           sniffed WS → server closed with 1000 "pty ended" immediately.
+                           root cause: BSD `script` on macOS refuses Bun's pipe stdin
+                           (not a TTY): `script: tcgetattr/ioctl: Operation not
+                           supported on socket`.
+[2026-04-21 13:48] fix:    swapped `script` for server/pty-bridge.py — a small Python
+                           helper using the stdlib `pty.fork()`. Stdlib-only, zero
+                           install. Relays stdin/stdout between Bun's pipes and a
+                           real PTY. Supports resize via control-frame
+                           `\x1bCTRL:{"t":"resize",...}\n` over its stdin.
+[2026-04-21 13:50] verify: replayed the WS handshake — now streams 8.9 KB of
+                           escape-sequence bytes across 5 frames (`claude` rendering
+                           its Task/Phoenix panel). No more immediate close.
+[2026-04-21 13:51] ready:  user can now reload extension, open tasks.html, click
+                           START (or flip status to In progress) and see claude
+                           running live inside wterm.
+
+[2026-04-21 14:00] clean slate requested:
+                   - killed all chromext-task-* tmux sessions
+                   - deleted server/data.db and /tmp/chromext-prompts/
+                   - removed auto-seed from server.ts (no default OptionX project)
+[2026-04-21 14:05] added POST /api/pick-folder — shows native macOS folder picker
+                   via osascript. Returns { path, name, git_url } with git remote
+                   auto-detected and ssh→https normalized.
+[2026-04-21 14:06] added POST /api/reset — wipes all tables, kills chromext tmux
+                   sessions, closes active WebSockets. Requires confirm body
+                   {confirm:"yes-wipe-everything"}.
+[2026-04-21 14:08] ui:     new-project modal now has a BROWSE… button that opens
+                           the native folder picker; it auto-fills the project
+                           name (folder basename) and creates the first repo with
+                           the detected git remote and chosen category.
+[2026-04-21 14:09] ui:     each repo's LOCAL PATH field in the project editor has
+                           its own BROWSE… button that updates path + git url.
+[2026-04-21 14:10] ui:     chrome footer has a RESET button with a type-"reset"
+                           confirmation modal that calls POST /api/reset.
+[2026-04-21 14:11] verify: clean boot, projectCount=0, reset-without-confirm
+                   returns 400, tmux fully clean.
+
+[2026-04-21 14:40] bug:    terminal rendered only the alt-screen clear + cursor, no
+                           visible output. Root cause investigated via
+                           vercel-labs/wterm/examples/local (their canonical wiring).
+                           Our wire protocol deviated: we JSON-wrapped input and sent
+                           resize as a JSON frame. wterm's convention is raw bytes in
+                           both directions + a custom escape `\x1b[RESIZE:cols;rows]`.
+                           Plus our terminal host had max-height 30rem which clipped
+                           the 32-row initial viewport.
+[2026-04-21 14:44] fix:    realigned with wterm canonical example
+                           - client onData=(d)=>ws.send(d), onResize=(c,r)=>ws.send(`\x1b[RESIZE:${c};${r}]`)
+                           - autoResize: true (ResizeObserver on the host)
+                           - initial 100x28 (autoResize recalculates from pixels)
+                           - server regex-extracts \x1b[RESIZE:cols;rows] from the
+                             input stream, resizes the Python PTY + tmux, forwards
+                             remaining bytes to the PTY
+                           - terminal-host: fixed 36rem height, flex column, so
+                             ResizeObserver has a stable target
+[2026-04-21 14:46] verify: bundle rebuilt (40.6 KB JS + 3 KB CSS), server v0.2.0 up,
+                           clean state (projectCount=0).
+
+[2026-04-21 15:05] theme:  wterm default theme is greenish — added custom
+                           `.wterm.theme-chromext` class that overrides wterm's
+                           CSS custom properties (--term-bg/fg/cursor + 16-color
+                           ANSI palette) with our warm-amber OKLCH palette.
+                           Class is applied on mount via `term.element.classList.add`.
+                           Light-mode variant just adjusts bg+cursor.
+[2026-04-21 15:20] bug fix: wterm paints inline `background: var(--term-color-2)`
+                           onto .term-grid as a side-effect of tmux status line's
+                           BCE state, flooding the grid with our accent-green.
+                           Overrode with `.term-grid{ background: var(--term-bg)
+                           !important }` and `.term-row{ background: transparent
+                           !important }`. Cell-level spans still paint their own
+                           backgrounds, so status bar + highlights remain.
+[2026-04-21 15:30] font:   terminal now uses Google Sans Code (new Google Fonts
+                           release, monospace, ligatures, variable weight).
+                           Loaded in tasks.html's <link>, set as first family in
+                           `--term-font-family`, kept JetBrains Mono as fallback.
+                           Newtab dashboard keeps JetBrains Mono for UI labels.
+
+[2026-04-22] KANBAN REWRITE + WORKTREE-PER-TASK + SUMMARY ON DONE
+[server] + columns: tasks.worktrees (JSON), tasks.branch_slug,
+                   tasks.summary, tasks.completed_at.
+[server] + helpers: slugify(), runGit(), resolveBaseRepoPath() (handles
+                   nested cline worktrees via rev-parse --git-common-dir),
+                   pickBranchStartPoint() (origin/main → main → HEAD).
+[server] + ensureTaskWorktrees(tid): git worktree add -b newtab/<slug>
+                   under ~/.new-tab/worktrees/<project>/<slug>/<repo>/
+                   for each selected repo. Idempotent.
+[server] + cleanupTaskWorktrees(tid): git worktree remove --force; keeps
+                   branches (per user preference).
+[server] + finalizeTaskDone(tid): runs git log <base>..HEAD, diff --shortstat,
+                   and git status --short across all worktrees, builds a
+                   markdown summary, stores in tasks.summary + tasks.completed_at,
+                   then cleanup.
+[server] + endpoints: POST/GET/DELETE /api/tasks/:id/worktrees.
+[server] * PATCH /api/tasks/:id hook:
+            - status → in_progress: auto-ensureTaskWorktrees + startTaskTerminal
+            - status → done: auto-finalizeTaskDone (harvest summary + cleanup)
+[server] * DELETE task also calls cleanupTaskWorktrees now.
+[server] * startTaskTerminal prefers worktree path over repo.local_path.
+
+[ui]     * rewrite tasks.html/css/js from 3-pane → kanban board + focus view.
+            - Chrome strip: back link + project picker dropdown + server chip + theme.
+            - Kanban: 4 columns (todo / in_progress / blocked / done) with
+              HTML5 drag-and-drop, card counts, "empty column" hints.
+            - Focus view: terminal dominates (full width/height) when active,
+              collapsible sidecar drawer (INFO button) shows all task metadata.
+            - For done tasks: focus area renders the markdown summary instead
+              of the terminal (tmux + worktree are already cleaned up).
+            - Project editor: dedicated view reached via "Edit project" button.
+[ui]     * Task cards show commit count for done, LIVE/WT tags for active.
+[ui]     * Tiny safe markdown renderer (renderMarkdown + mdInline) — handles
+            h1-3, bold, inline code, code fences, bullet lists. escape-first.
+
+[verify] End-to-end smoke test (v0.3):
+          POST /api/projects            → ok, pid=1
+          POST /api/projects/1/repos    → ok, repo_id=1 w/ local_path set
+          POST /api/tasks               → ok, tid=1
+          POST /api/tasks/1/worktrees   → worktree at
+            ~/.new-tab/worktrees/smoke/task-1-smoke-done-flow/phoenix/ on
+            branch newtab/task-1-smoke-done-flow
+          (2 fake commits added to that branch)
+          PATCH /api/tasks/1 {status:"done"} →
+            status=done, completed_at set, worktrees=[] (cleaned),
+            summary contains commits + base ref + diffstat, branch preserved.
+          git worktree list       → no newtab entries (disk clean)
+          git branch --list       → newtab/task-1-smoke-done-flow kept

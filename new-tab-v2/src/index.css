@@ -1,0 +1,246 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
+
+/* ============================================================
+   Warm-amber palette (OKLCH) — mapped to shadcn tokens
+   Brand hue: 55 (warm), Accent hue: 28 (orange)
+   Dark is the primary surface; light is a warm cream variant.
+   ============================================================ */
+
+:root {
+  --hue-brand: 55;
+  --hue-accent: 28;
+
+  /* Fonts — editorial serif + monos */
+  --font-display: "Bodoni Moda", "Iowan Old Style", "Palatino", Georgia, serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  --font-term:
+    "Google Sans Code", "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+
+  /* Motion */
+  --ease-out-quint: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-fast: 180ms;
+  --dur-med: 320ms;
+
+  /* Ambient */
+  --grain-opacity: 0.04;
+
+  /* ---- shadcn tokens: LIGHT (warm cream) ---- */
+  --background: oklch(0.955 0.018 var(--hue-brand));
+  --foreground: oklch(0.24  0.012 var(--hue-brand));
+  --card: oklch(0.975 0.018 var(--hue-brand));
+  --card-foreground: oklch(0.24  0.012 var(--hue-brand));
+  --popover: oklch(0.925 0.020 var(--hue-brand));
+  --popover-foreground: oklch(0.24  0.012 var(--hue-brand));
+  --primary: oklch(0.52 0.15 var(--hue-accent));
+  --primary-foreground: oklch(0.975 0.018 var(--hue-brand));
+  --secondary: oklch(0.925 0.020 var(--hue-brand));
+  --secondary-foreground: oklch(0.44 0.012 var(--hue-brand));
+  --muted: oklch(0.925 0.020 var(--hue-brand));
+  --muted-foreground: oklch(0.58 0.010 var(--hue-brand));
+  --accent: oklch(0.62 0.12 var(--hue-accent));
+  --accent-foreground: oklch(0.975 0.018 var(--hue-brand));
+  --destructive: oklch(0.54 0.18 25);
+  --border: oklch(0.86 0.018 var(--hue-brand));
+  --input: oklch(0.89 0.015 var(--hue-brand));
+  --ring: oklch(0.52 0.15 var(--hue-accent));
+
+  --chart-1: oklch(0.52 0.15 var(--hue-accent));
+  --chart-2: oklch(0.55 0.11 160);
+  --chart-3: oklch(0.52 0.12 250);
+  --chart-4: oklch(0.55 0.14 330);
+  --chart-5: oklch(0.58 0.10 200);
+
+  --sidebar: oklch(0.935 0.018 var(--hue-brand));
+  --sidebar-foreground: oklch(0.24  0.012 var(--hue-brand));
+  --sidebar-primary: oklch(0.52 0.15 var(--hue-accent));
+  --sidebar-primary-foreground: oklch(0.975 0.018 var(--hue-brand));
+  --sidebar-accent: oklch(0.925 0.020 var(--hue-brand));
+  --sidebar-accent-foreground: oklch(0.24 0.012 var(--hue-brand));
+  --sidebar-border: oklch(0.89 0.015 var(--hue-brand));
+  --sidebar-ring: oklch(0.52 0.15 var(--hue-accent));
+
+  --radius: 0.625rem;
+}
+
+/* ---- shadcn tokens: DARK (our canonical look) ---- */
+.dark {
+  color-scheme: dark;
+  --grain-opacity: 0.05;
+
+  --background: oklch(0.135 0.008 var(--hue-brand));
+  --foreground: oklch(0.96  0.006 var(--hue-brand));
+  --card: oklch(0.165 0.008 var(--hue-brand));
+  --card-foreground: oklch(0.96 0.006 var(--hue-brand));
+  --popover: oklch(0.195 0.008 var(--hue-brand));
+  --popover-foreground: oklch(0.96 0.006 var(--hue-brand));
+  --primary: oklch(0.78 0.12 var(--hue-accent));
+  --primary-foreground: oklch(0.135 0.008 var(--hue-brand));
+  --secondary: oklch(0.195 0.008 var(--hue-brand));
+  --secondary-foreground: oklch(0.68 0.008 var(--hue-brand));
+  --muted: oklch(0.195 0.008 var(--hue-brand));
+  --muted-foreground: oklch(0.48 0.008 var(--hue-brand));
+  --accent: oklch(0.62 0.10 var(--hue-accent));
+  --accent-foreground: oklch(0.96 0.006 var(--hue-brand));
+  --destructive: oklch(0.68 0.15 25);
+  --border: oklch(0.255 0.008 var(--hue-brand));
+  --input: oklch(0.22  0.006 var(--hue-brand));
+  --ring: oklch(0.78 0.12 var(--hue-accent));
+
+  --chart-1: oklch(0.78 0.12 var(--hue-accent));
+  --chart-2: oklch(0.72 0.09 160);
+  --chart-3: oklch(0.70 0.09 250);
+  --chart-4: oklch(0.70 0.13 330);
+  --chart-5: oklch(0.75 0.09 200);
+
+  --sidebar: oklch(0.11 0.008 var(--hue-brand));
+  --sidebar-foreground: oklch(0.96 0.006 var(--hue-brand));
+  --sidebar-primary: oklch(0.78 0.12 var(--hue-accent));
+  --sidebar-primary-foreground: oklch(0.135 0.008 var(--hue-brand));
+  --sidebar-accent: oklch(0.195 0.008 var(--hue-brand));
+  --sidebar-accent-foreground: oklch(0.96 0.006 var(--hue-brand));
+  --sidebar-border: oklch(0.22 0.006 var(--hue-brand));
+  --sidebar-ring: oklch(0.78 0.12 var(--hue-accent));
+}
+
+@theme inline {
+  --font-sans: var(--font-display);
+  --font-mono: var(--font-mono);
+
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --color-foreground: var(--foreground);
+  --color-background: var(--background);
+
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+/* ============================================================
+   Base — matches existing new-tab feel (editorial serif body,
+   radial glow, subtle grain)
+   ============================================================ */
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    @apply font-sans;
+    font-feature-settings: "ss01", "ss02";
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+  body {
+    @apply bg-background text-foreground;
+    background:
+      radial-gradient(
+        ellipse 90% 60% at 50% 0%,
+        color-mix(in oklch, var(--background) 90%, var(--primary) 10%),
+        var(--background) 70%
+      );
+    background-attachment: fixed;
+    min-height: 100vh;
+  }
+  ::selection {
+    background: color-mix(in oklch, var(--primary) 40%, transparent);
+    color: var(--foreground);
+  }
+}
+
+/* Subtle grain layer — mount as <div class="grain" aria-hidden /> */
+.grain {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  opacity: var(--grain-opacity);
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%25' height='100%25' filter='url(%23n)' opacity='0.55'/></svg>");
+}
+
+/* ============================================================
+   Terminal theme for @wterm/react — attach via
+   <Terminal className="theme-chromext" />. Matches the existing
+   wterm-embed palette 1:1 so the terminal feels unchanged.
+   ============================================================ */
+.wterm.theme-chromext {
+  --term-font-family: var(--font-term);
+  --term-font-size: 13px;
+  --term-line-height: 1.45;
+  font-feature-settings: "calt" 1, "liga" 1, "ss01" 1;
+
+  --term-bg: oklch(0.11 0.008 55);
+  --term-fg: oklch(0.92 0.010 55);
+  --term-cursor: oklch(0.78 0.12 28);
+
+  --term-color-0: oklch(0.12 0.008 55);
+  --term-color-1: oklch(0.68 0.18  25);
+  --term-color-2: oklch(0.74 0.12 155);
+  --term-color-3: oklch(0.82 0.13  80);
+  --term-color-4: oklch(0.72 0.10 250);
+  --term-color-5: oklch(0.70 0.13 330);
+  --term-color-6: oklch(0.75 0.09 200);
+  --term-color-7: oklch(0.84 0.008 55);
+
+  --term-color-8:  oklch(0.50 0.010 55);
+  --term-color-9:  oklch(0.75 0.17  25);
+  --term-color-10: oklch(0.82 0.14 155);
+  --term-color-11: oklch(0.88 0.14  85);
+  --term-color-12: oklch(0.78 0.11 250);
+  --term-color-13: oklch(0.78 0.15 330);
+  --term-color-14: oklch(0.84 0.10 200);
+  --term-color-15: oklch(0.97 0.006 55);
+}
+
+/* Light override: slightly brighter terminal bg so it reads on cream */
+:root:not(.dark) .wterm.theme-chromext {
+  --term-bg: oklch(0.17 0.010 55);
+  --term-fg: oklch(0.96 0.010 55);
+  --term-cursor: oklch(0.80 0.14 28);
+  --term-color-0: oklch(0.18 0.010 55);
+  --term-color-7: oklch(0.92 0.008 55);
+}
+
+/* BCE fix — wterm paints term-grid with color 2 for tmux clears */
+.wterm.theme-chromext .term-grid {
+  background: var(--term-bg) !important;
+}
+.wterm.theme-chromext .term-row {
+  background: transparent !important;
+  box-shadow: none !important;
+}

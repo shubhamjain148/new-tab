@@ -1,0 +1,16 @@
+{
+  "name": "chromext-new-tab",
+  "version": "0.3.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "bun build ./src/wterm-embed.ts --outdir=. --target=browser --format=iife --minify",
+    "watch": "bun build ./src/wterm-embed.ts --outdir=. --target=browser --format=iife --watch"
+  },
+  "dependencies": {
+    "@wterm/dom": "latest"
+  },
+  "devDependencies": {
+    "@types/bun": "latest"
+  }
+}

@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <title>NEW TAB</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;0,6..96,500;0,6..96,700;1,6..96,400;1,6..96,500&family=JetBrains+Mono:wght@300;400;500&display=swap"
+    />
+    <link rel="stylesheet" href="newtab.css" />
+  </head>
+  <body>
+    <div class="grain" aria-hidden="true"></div>
+
+    <header class="chrome">
+      <div class="chrome-left">
+        <span class="status-dot" aria-hidden="true"></span>
+        <span class="chrome-label">PERSONAL // V0.1</span>
+      </div>
+      <div class="chrome-right">
+        <span class="chrome-meta" id="meta-location">—</span>
+        <span class="chrome-sep" aria-hidden="true">·</span>
+        <span class="chrome-meta" id="meta-server"
+          >SERVER · <span id="server-state">CHECKING</span></span
+        >
+        <span class="chrome-sep" aria-hidden="true">·</span>
+        <span class="chrome-meta" id="meta-stamp">—</span>
+        <button
+          class="theme-toggle"
+          id="theme-toggle"
+          type="button"
+          aria-label="Toggle theme"
+        >
+          <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true">
+            <circle
+              cx="12"
+              cy="12"
+              r="4.5"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.2"
+            />
+            <g stroke="currentColor" stroke-width="1.2" stroke-linecap="round">
+              <line x1="12" y1="2.5" x2="12" y2="5" />
+              <line x1="12" y1="19" x2="12" y2="21.5" />
+              <line x1="2.5" y1="12" x2="5" y2="12" />
+              <line x1="19" y1="12" x2="21.5" y2="12" />
+              <line x1="4.8" y1="4.8" x2="6.6" y2="6.6" />
+              <line x1="17.4" y1="17.4" x2="19.2" y2="19.2" />
+              <line x1="4.8" y1="19.2" x2="6.6" y2="17.4" />
+              <line x1="17.4" y1="6.6" x2="19.2" y2="4.8" />
+            </g>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <main class="grid">
+      <!-- 01 OPERATOR -->
+      <section class="card card-operator" data-card="operator">
+        <div class="card-head">
+          <span class="card-no">01</span>
+          <span class="card-label">OPERATOR</span>
+          <span class="card-status" data-status="online">ONLINE</span>
+        </div>
+        <div class="operator-body">
+          <div class="operator-avatar" aria-hidden="true">
+            <span>SJ</span>
+          </div>
+          <div class="operator-meta">
+            <h2 class="operator-name">Shubham <em>Jain</em></h2>
+            <p class="operator-role">Engineer · OptionX</p>
+            <dl class="operator-stats">
+              <div>
+                <dt>FOCUS</dt>
+                <dd id="operator-focus">DEEP WORK</dd>
+              </div>
+              <div>
+                <dt>STATUS</dt>
+                <dd id="operator-dnd">DND</dd>
+              </div>
+            </dl>
+          </div>
+        </div>
+      </section>
+
+      <!-- 02 SESSION -->
+      <section class="card card-session" data-card="session">
+        <div class="card-head">
+          <span class="card-no">02</span>
+          <span class="card-label">SESSION</span>
+          <span class="card-status" id="session-tz">LOCAL</span>
+        </div>
+        <div class="session-body">
+          <h1 class="session-greet" id="session-greet">
+            Good <em>morning</em>, Shubham.
+          </h1>
+          <p class="session-date" id="session-date">—</p>
+          <div class="session-clock" id="session-clock" aria-live="off">
+            <span class="clock-h">--</span><span class="clock-colon">:</span
+            ><span class="clock-m">--</span><span class="clock-s">--</span>
+          </div>
+          <p class="session-local">LOCAL TIME</p>
+        </div>
+      </section>
+
+      <!-- 03 VITALS (Ultrahuman) -->
+      <section class="card card-vitals" data-card="vitals">
+        <div class="card-head">
+          <span class="card-no">03</span>
+          <span class="card-label">VITALS</span>
+          <span class="card-status" id="vitals-status">LIVE</span>
+        </div>
+        <div class="vitals-body">
+          <div class="vitals-hero">
+            <p class="vitals-big" id="vitals-steps">—</p>
+            <p class="vitals-big-label">STEPS</p>
+            <p class="vitals-big-sub" id="vitals-steps-sub">
+              today · goal 10,000
+            </p>
+          </div>
+
+          <div class="vitals-tiles">
+            <div class="tile">
+              <p class="tile-label">HEART</p>
+              <p class="tile-value" id="vitals-hr">
+                —<span class="tile-unit"> bpm</span>
+              </p>
+            </div>
+            <div class="tile">
+              <p class="tile-label">SLEEP</p>
+              <p class="tile-value" id="vitals-sleep">
+                —<span class="tile-unit"> hrs</span>
+              </p>
+            </div>
+            <div class="tile">
+              <p class="tile-label">HRV</p>
+              <p class="tile-value" id="vitals-hrv">
+                —<span class="tile-unit"> ms</span>
+              </p>
+            </div>
+            <div class="tile">
+              <p class="tile-label">RECOVERY</p>
+              <p class="tile-value" id="vitals-recovery">
+                —<span class="tile-unit"> /100</span>
+              </p>
+            </div>
+          </div>
+
+          <div class="vitals-rings">
+            <div class="ring" data-ring="move">
+              <svg viewBox="0 0 64 64" class="ring-svg" aria-hidden="true">
+                <circle class="ring-bg" cx="32" cy="32" r="26" />
+                <circle
+                  class="ring-fg"
+                  cx="32"
+                  cy="32"
+                  r="26"
+                  id="ring-move-fg"
+                />
+              </svg>
+              <p class="ring-label">MOVE</p>
+              <p class="ring-value" id="ring-move-value">—</p>
+            </div>
+            <div class="ring" data-ring="exercise">
+              <svg viewBox="0 0 64 64" class="ring-svg" aria-hidden="true">
+                <circle class="ring-bg" cx="32" cy="32" r="26" />
+                <circle
+                  class="ring-fg"
+                  cx="32"
+                  cy="32"
+                  r="26"
+                  id="ring-exercise-fg"
+                />
+              </svg>
+              <p class="ring-label">EXERCISE</p>
+              <p class="ring-value" id="ring-exercise-value">—</p>
+            </div>
+            <div class="ring" data-ring="sleep">
+              <svg viewBox="0 0 64 64" class="ring-svg" aria-hidden="true">
+                <circle class="ring-bg" cx="32" cy="32" r="26" />
+                <circle
+                  class="ring-fg"
+                  cx="32"
+                  cy="32"
+                  r="26"
+                  id="ring-sleep-fg"
+                />
+              </svg>
+              <p class="ring-label">SLEEP</p>
+              <p class="ring-value" id="ring-sleep-value">—</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 04 PRs -->
+      <section class="card card-prs" data-card="prs">
+        <div class="card-head">
+          <span class="card-no">04</span>
+          <span class="card-label">PULL REQUESTS</span>
+          <span class="card-status" id="prs-status">—</span>
+        </div>
+        <div class="prs-body" id="prs-body">
+          <p class="placeholder">Loading PRs …</p>
+        </div>
+      </section>
+
+      <!-- 05 TASKS -->
+      <section class="card card-tasks" data-card="tasks">
+        <div class="card-head">
+          <span class="card-no">05</span>
+          <span class="card-label">TASKS</span>
+          <a class="card-link" id="tasks-manage-link" href="tasks.html"
+            >MANAGE →</a
+          >
+        </div>
+        <div class="tasks-card-body" id="tasks-card-body">
+          <p class="placeholder">Loading tasks …</p>
+        </div>
+      </section>
+
+      <!-- 06 CLAUDE SESSIONS -->
+      <section class="card card-claude" data-card="claude">
+        <div class="card-head">
+          <span class="card-no">06</span>
+          <span class="card-label">CLAUDE SESSIONS</span>
+          <span class="card-status" id="claude-status">0 ACTIVE</span>
+        </div>
+        <div class="claude-body" id="claude-body">
+          <p class="placeholder">No active sessions detected.</p>
+        </div>
+      </section>
+    </main>
+
+    <footer class="chrome-footer">
+      <span class="chrome-meta">POLL · 60S</span>
+      <span class="chrome-sep" aria-hidden="true">·</span>
+      <span class="chrome-meta">CACHE · 5M</span>
+      <span class="chrome-sep" aria-hidden="true">·</span>
+      <span class="chrome-meta" id="last-refresh">NEVER</span>
+      <button
+        class="refresh-btn"
+        id="force-refresh"
+        type="button"
+        aria-label="Force refresh all data"
+      >
+        ↻ REFRESH
+      </button>
+      <span class="chrome-meta chrome-right-meta" id="version-tag"
+        >NEW TAB · 0.2.0</span
+      >
+    </footer>
+
+    <script src="newtab.js" type="module"></script>
+  </body>
+</html>

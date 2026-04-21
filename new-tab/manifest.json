@@ -1,0 +1,13 @@
+{
+  "manifest_version": 3,
+  "name": "Personal New Tab",
+  "version": "0.1.0",
+  "description": "A new-tab dashboard with Ultrahuman vitals, GitHub PRs, and active Claude Code sessions.",
+  "chrome_url_overrides": {
+    "newtab": "newtab.html"
+  },
+  "host_permissions": ["http://127.0.0.1:47321/*"],
+  "content_security_policy": {
+    "extension_pages": "script-src 'self' 'wasm-unsafe-eval'; object-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; connect-src 'self' http://127.0.0.1:47321 http://localhost:47321 ws://127.0.0.1:47321 ws://localhost:47321;"
+  }
+}
