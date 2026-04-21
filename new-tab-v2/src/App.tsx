@@ -1,20 +1,26 @@
-import { Button } from "@/components/ui/button"
+import { Chrome } from "@/components/Chrome"
+import { ChromeFooter } from "@/components/ChromeFooter"
+import { OperatorCard } from "@/components/cards/OperatorCard"
+import { SessionCard } from "@/components/cards/SessionCard"
+import { VitalsCard } from "@/components/cards/VitalsCard"
+import { PrsCard } from "@/components/cards/PrsCard"
+import { TasksCard } from "@/components/cards/TasksCard"
+import { ClaudeSessionsCard } from "@/components/cards/ClaudeSessionsCard"
 
 export function App() {
   return (
-    <div className="flex min-h-svh p-6">
-      <div className="flex max-w-md min-w-0 flex-col gap-4 text-sm leading-loose">
-        <div>
-          <h1 className="font-medium">Project ready!</h1>
-          <p>You may now add components and start building.</p>
-          <p>We&apos;ve already added the button component for you.</p>
-          <Button className="mt-2">Button</Button>
-        </div>
-        <div className="font-mono text-xs text-muted-foreground">
-          (Press <kbd>d</kbd> to toggle dark mode)
-        </div>
-      </div>
-    </div>
+    <>
+      <Chrome />
+      <main className="grid">
+        <OperatorCard />
+        <SessionCard />
+        <VitalsCard />
+        <PrsCard />
+        <TasksCard />
+        <ClaudeSessionsCard />
+      </main>
+      <ChromeFooter />
+    </>
   )
 }
 

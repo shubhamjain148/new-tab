@@ -1,6 +1,7 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
+@import "./styles/cards.css";
 
 @custom-variant dark (&:is(.dark *));
 
@@ -64,6 +65,38 @@
   --sidebar-ring: oklch(0.52 0.15 var(--hue-accent));
 
   --radius: 0.625rem;
+
+  /* ---- Legacy new-tab aliases (so existing .css can be reused) ---- */
+  --bg: var(--background);
+  --bg-fade: var(--sidebar);
+  --surface: var(--card);
+  --surface-2: var(--muted);
+  --border-soft: var(--input);
+  --divider: color-mix(in oklch, var(--border) 60%, transparent);
+  --text: var(--foreground);
+  --text-dim: var(--secondary-foreground);
+  --text-mute: var(--muted-foreground);
+  --accent: var(--primary);
+  --accent-dim: oklch(0.62 0.10 var(--hue-accent));
+  --accent-2: oklch(0.55 0.11 160);
+  --accent-3: oklch(0.52 0.12 250);
+  --danger: var(--destructive);
+
+  /* Spacing */
+  --space-3xs: 0.125rem;
+  --space-2xs: 0.25rem;
+  --space-xs:  0.5rem;
+  --space-sm:  0.75rem;
+  --space-md:  1rem;
+  --space-lg:  1.5rem;
+  --space-xl:  2rem;
+  --space-2xl: 3rem;
+  --space-3xl: 4rem;
+
+  /* Radii */
+  --r-sm: 6px;
+  --r-md: 10px;
+  --r-lg: 14px;
 }
 
 /* ---- shadcn tokens: DARK (our canonical look) ---- */
@@ -104,6 +137,9 @@
   --sidebar-accent-foreground: oklch(0.96 0.006 var(--hue-brand));
   --sidebar-border: oklch(0.22 0.006 var(--hue-brand));
   --sidebar-ring: oklch(0.78 0.12 var(--hue-accent));
+
+  /* Dark-specific accent-dim (slightly dimmer for dark surfaces) */
+  --accent-dim: oklch(0.62 0.10 var(--hue-accent));
 }
 
 @theme inline {
@@ -176,6 +212,15 @@
       );
     background-attachment: fixed;
     min-height: 100vh;
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    gap: var(--space-md);
+    padding: var(--space-md) var(--space-lg);
+    overflow-x: hidden;
+  }
+  body > *:not(.grain) {
+    position: relative;
+    z-index: 1;
   }
   ::selection {
     background: color-mix(in oklch, var(--primary) 40%, transparent);
