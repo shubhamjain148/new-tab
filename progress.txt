@@ -271,3 +271,67 @@
             summary contains commits + base ref + diffstat, branch preserved.
           git worktree list       → no newtab entries (disk clean)
           git branch --list       → newtab/task-1-smoke-done-flow kept
+
+[2026-04-22 01:45] repo: init monorepo at chrom-extensions/, push to
+                   git@github.com:shubhamjain148/new-tab.git (main).
+                   Layout: server/ + new-tab/ (legacy) + new-tab-v2/ + progress.txt.
+                   .gitignore covers .env, data.db*, node_modules/, dist/,
+                   .expect/, .mcp_data/.
+
+[2026-04-22 02:00] frontend: Phase 0 — Vite 7 + React 19 + Tailwind 4 +
+                   shadcn (base-ui primitives) scaffold at new-tab-v2/.
+                   shadcn init --preset b0 --base base --template vite.
+                   Warm-amber OKLCH palette mapped to shadcn tokens so dark
+                   default + light cream match existing new-tab 1:1.
+                   Legacy token aliases (--bg, --surface, --accent, ...) added
+                   so the old CSS still works without rewriting.
+                   Fonts: Bodoni Moda + JetBrains Mono + Google Sans Code via
+                   Google Fonts.
+
+[2026-04-22 02:10] frontend: CRXJS integrated — manifest.config.ts generates
+                   MV3 manifest at build, chrome_url_overrides.newtab →
+                   index.html, CSP wires script/style/connect for localhost
+                   :47321 (HTTP + WS) + Google Fonts.
+                   Multi-entry build: newtab + tasks pages share a React
+                   QueryClient chunk (~232 kB gz 72 kB).
+
+[2026-04-22 02:15] frontend: new-tab page ported
+                   - Chrome (project picker not on newtab), theme toggle, server
+                     status chip, stamp clock.
+                   - ChromeFooter with force-refresh that invalidates queries.
+                   - 6 cards as React components (Operator, Session, Vitals,
+                     PRs, Tasks, ClaudeSessions) on TanStack Query with 60s
+                     refetchInterval + window-focus refetch.
+                   - Existing newtab.css imported as styles/cards.css (tokens
+                     stripped) so visual language is preserved exactly.
+
+[2026-04-22 02:30] frontend: tasks page ported
+                   - tasks.html as second Vite entry, tasks-main.tsx.
+                   - Zustand store for view/project/task selection + modals.
+                   - KanbanView: 4 cols + dnd-kit drag between cols; drop
+                     PATCHes status. Done cards show commit count, live
+                     cards show LIVE/WT tags.
+                   - FocusView: @wterm/react terminal over WebSocket
+                     (/ws/task/:id), raw bytes + RESIZE escape. Done tasks
+                     render the harvested markdown summary with REOPEN.
+                   - Sidecar: title/description debounced, status/priority/
+                     due immediate. Repo checkboxes, skills chip input w/
+                     autocomplete, linked PRs, active session picker,
+                     generate-prompt + delete-task.
+                   - ProjectEditorView: project name/desc edit, repos CRUD
+                     via folder picker, per-row name/category/path/url/soul
+                     edits, delete project.
+                   - Modals: NewProjectModal (folder picker → auto-detect
+                     git remote → create), ResetModal (type "reset"),
+                     PromptModal (copy to clipboard).
+
+[2026-04-22 02:40] build: dev server on :5174 (strict), production build
+                   clean: index.html + tasks.html + shared chunks.
+                   dev: `pnpm --dir new-tab-v2 run dev` +
+                         chrome://extensions → Load unpacked dist/.
+
+[2026-04-22 02:40] next: dashboard widgetisation (show/hide + reorder),
+                   Linear pull + create-task sync, Google Calendar + Photos
+                   via OAuth, Apple Health via macOS Shortcut, RSS tech blogs,
+                   nowplaying-cli for cross-app now-playing, Twitter
+                   bookmarks via extension on ⌘D.
