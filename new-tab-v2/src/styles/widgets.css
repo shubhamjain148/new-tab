@@ -1,0 +1,346 @@
+/* ============================================================
+   Widget dashboard — flex-wrap grid with span hints, edit-mode
+   overlay, gallery drawer.
+   ============================================================ */
+
+.view-dashboard {
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+
+.widget-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr));
+  grid-auto-rows: minmax(14rem, auto);
+  gap: var(--space-md);
+  align-items: stretch;
+  position: relative;
+}
+
+/* Span hints — CSS grid auto-flow `dense` fills gaps so order stays honest. */
+.widget[data-size="1x1"] { grid-column: span 1; }
+.widget[data-size="2x1"] { grid-column: span 2; }
+.widget[data-size="2x2"] { grid-column: span 2; grid-row: span 2; }
+.widget[data-size="1x2"] { grid-column: span 1; grid-row: span 2; }
+
+.widget {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  position: relative;
+  isolation: isolate;
+}
+
+/* Each widget's <section class="card"> fills its slot so grid sizing wins. */
+.widget > .card {
+  flex: 1;
+  min-height: 0;
+}
+
+/* ---- Edit-mode chrome ---- */
+.widget-grid[data-edit-mode] .widget {
+  cursor: default;
+}
+
+.widget-edit-chrome {
+  position: absolute;
+  top: -10px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  padding: 4px var(--space-sm);
+  border-radius: 999px;
+  background: color-mix(in oklch, var(--surface-2) 95%, var(--accent) 5%);
+  border: 1px solid var(--border);
+  box-shadow: 0 6px 20px color-mix(in oklch, var(--bg-fade) 60%, transparent);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+  user-select: none;
+  cursor: grab;
+  transition: border-color var(--dur-fast) var(--ease-out-quint);
+}
+
+.widget-edit-chrome:active {
+  cursor: grabbing;
+}
+
+.widget-edit-chrome:hover {
+  border-color: var(--accent);
+  color: var(--text);
+}
+
+.widget-edit-grip {
+  color: var(--text-mute);
+  letter-spacing: 0;
+  font-size: 9px;
+  transform: translateY(-1px);
+}
+
+.widget-edit-title {
+  font-weight: 500;
+  color: var(--text-dim);
+}
+
+.widget-edit-hide {
+  background: transparent;
+  border: none;
+  color: var(--text-mute);
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+  padding: 0 2px;
+  transition: color var(--dur-fast) var(--ease-out-quint);
+}
+
+.widget-edit-hide:hover {
+  color: var(--danger);
+}
+
+/* Dim widget body in edit mode so the edit chrome reads first. */
+.widget-grid[data-edit-mode] .widget > .card {
+  outline: 1px dashed color-mix(in oklch, var(--accent) 40%, transparent);
+  outline-offset: -1px;
+}
+
+/* ---- "+ Add widget" button in edit mode ---- */
+.widget-add {
+  border: 1px dashed var(--border);
+  border-radius: var(--r-lg);
+  background: color-mix(in oklch, var(--surface) 40%, transparent);
+  color: var(--text-dim);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-xs);
+  min-height: 14rem;
+  transition: border-color var(--dur-fast) var(--ease-out-quint),
+              color var(--dur-fast) var(--ease-out-quint);
+}
+
+.widget-add:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.widget-add-plus {
+  font-size: 28px;
+  line-height: 1;
+  font-family: var(--font-display);
+  font-weight: 400;
+  color: inherit;
+}
+
+/* ---- Edit toggle button in top chrome ---- */
+.edit-toggle {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 3px 10px;
+  cursor: pointer;
+  transition: color var(--dur-fast) var(--ease-out-quint),
+              border-color var(--dur-fast) var(--ease-out-quint),
+              background-color var(--dur-fast) var(--ease-out-quint);
+}
+
+.edit-toggle:hover {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+.edit-toggle[data-active] {
+  color: var(--bg);
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+/* ---- Widget gallery drawer ---- */
+.widget-gallery-backdrop {
+  position: fixed;
+  inset: 0;
+  background: color-mix(in oklch, var(--bg-fade) 70%, transparent);
+  z-index: 50;
+  display: flex;
+  justify-content: flex-end;
+  animation: gallery-fade var(--dur-fast) var(--ease-out-quint);
+}
+
+.widget-gallery {
+  width: min(28rem, 100vw);
+  background: var(--surface);
+  border-left: 1px solid var(--border);
+  box-shadow: -20px 0 60px color-mix(in oklch, var(--bg-fade) 80%, transparent);
+  display: flex;
+  flex-direction: column;
+  animation: gallery-slide var(--dur-med) var(--ease-out-quint);
+}
+
+.widget-gallery-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  padding: var(--space-md) var(--space-lg);
+  border-bottom: 1px solid var(--divider);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--text-mute);
+}
+
+.widget-gallery-head .pane-no {
+  color: var(--accent);
+  font-weight: 500;
+}
+
+.widget-gallery-head .pane-label {
+  color: var(--text-dim);
+  flex: 1;
+}
+
+.widget-gallery-list {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: var(--space-md);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+
+.gallery-card {
+  text-align: left;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: var(--space-sm);
+  align-items: start;
+  padding: var(--space-md);
+  border-radius: var(--r-md);
+  border: 1px solid var(--border);
+  background: color-mix(in oklch, var(--surface-2) 40%, transparent);
+  cursor: pointer;
+  transition: border-color var(--dur-fast) var(--ease-out-quint),
+              background var(--dur-fast) var(--ease-out-quint);
+  color: var(--text);
+}
+
+.gallery-card:hover {
+  border-color: var(--accent);
+  background: color-mix(in oklch, var(--accent) 8%, var(--surface));
+}
+
+.gallery-card-no {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  color: var(--accent);
+  padding-top: 2px;
+}
+
+.gallery-card-body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.gallery-card-title {
+  font-family: var(--font-display);
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: -0.005em;
+  color: var(--text);
+}
+
+.gallery-card-desc {
+  font-family: var(--font-display);
+  font-size: 12px;
+  line-height: 1.35;
+  color: var(--text-dim);
+}
+
+.gallery-card-status {
+  align-self: center;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.14em;
+  padding: 2px 6px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  color: var(--text-mute);
+}
+
+.gallery-card-status.status-stable {
+  color: var(--accent-2);
+  border-color: color-mix(in oklch, var(--accent-2) 40%, var(--border));
+}
+
+.gallery-card-status.status-coming-soon {
+  color: var(--accent);
+  border-color: color-mix(in oklch, var(--accent) 40%, var(--border));
+}
+
+.gallery-card[data-status="coming-soon"] {
+  /* Let users add placeholders too — they render a "Coming soon" stub. */
+  opacity: 0.95;
+}
+
+@keyframes gallery-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes gallery-slide {
+  from { transform: translateX(100%); }
+  to { transform: translateX(0); }
+}
+
+/* ============================================================
+   Coming-soon placeholder card
+   ============================================================ */
+.card-placeholder .placeholder-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  justify-content: center;
+  flex: 1;
+  min-height: 0;
+}
+
+.card-placeholder .placeholder-title {
+  font-family: var(--font-display);
+  font-size: 16px;
+  font-weight: 500;
+  letter-spacing: -0.005em;
+  color: var(--text);
+}
+
+.card-placeholder .placeholder-desc {
+  font-family: var(--font-display);
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--text-dim);
+}
+
+.card-placeholder .card-status[data-status="soon"] {
+  color: var(--accent);
+  border-color: color-mix(in oklch, var(--accent) 40%, var(--border));
+}

@@ -275,3 +275,31 @@ export const api = {
 
 export const WS_SERVER = "ws://127.0.0.1:47321"
 
+// ---- Dashboard layout -----------------------------------------------------
+
+export type WidgetLayoutEntry = {
+  widget_id: string
+  visible: boolean
+  position: number
+  config: Record<string, unknown>
+}
+
+export type DashboardLayoutResp = { layout: WidgetLayoutEntry[] }
+
+export const dashboardApi = {
+  getLayout: () => json<DashboardLayoutResp>("/api/dashboard/layout"),
+  putLayout: (layout: WidgetLayoutEntry[]) =>
+    json<DashboardLayoutResp>("/api/dashboard/layout", {
+      method: "PUT",
+      body: JSON.stringify({ layout }),
+    }),
+  patchWidget: (
+    widgetId: string,
+    patch: { visible?: boolean; position?: number; config?: Record<string, unknown> }
+  ) =>
+    json<WidgetLayoutEntry>(`/api/dashboard/layout/${widgetId}`, {
+      method: "PATCH",
+      body: JSON.stringify(patch),
+    }),
+}
+

@@ -3,10 +3,13 @@ import { useTheme } from "@/components/theme-provider"
 import { api } from "@/lib/api"
 import { pad } from "@/lib/format"
 import { useClock } from "@/hooks/useClock"
+import { useDashboardStore } from "@/stores/dashboard"
 
 export function Chrome() {
   const now = useClock()
   const { theme, setTheme } = useTheme()
+  const editMode = useDashboardStore((s) => s.editMode)
+  const toggleEditMode = useDashboardStore((s) => s.toggleEditMode)
 
   const { data: health } = useQuery({
     queryKey: ["health"],
@@ -40,6 +43,15 @@ export function Chrome() {
         </span>
         <span className="chrome-sep" aria-hidden="true">·</span>
         <span className="chrome-meta">{stamp}</span>
+        <button
+          className="edit-toggle"
+          type="button"
+          aria-label={editMode ? "Done editing widgets" : "Edit widgets"}
+          data-active={editMode || undefined}
+          onClick={toggleEditMode}
+        >
+          {editMode ? "DONE" : "EDIT"}
+        </button>
         <button
           className="theme-toggle"
           type="button"

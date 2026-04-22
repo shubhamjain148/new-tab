@@ -2,6 +2,7 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 @import "./styles/cards.css";
+@import "./styles/widgets.css";
 
 @custom-variant dark (&:is(.dark *));
 

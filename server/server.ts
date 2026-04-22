@@ -117,6 +117,18 @@ ensureColumn("tasks", "branch_slug", "TEXT NOT NULL DEFAULT ''");
 ensureColumn("tasks", "summary", "TEXT NOT NULL DEFAULT ''");
 ensureColumn("tasks", "completed_at", "TEXT DEFAULT ''");
 
+// Dashboard widget layout. Rows are per-widget; `position` orders visible
+// widgets; `visible` toggles gallery drawer membership; `config` is widget-
+// specific JSON (e.g. selected Google Photos album id, RSS feed list).
+db.run(`
+  CREATE TABLE IF NOT EXISTS dashboard_layout (
+    widget_id TEXT PRIMARY KEY,
+    visible   INTEGER NOT NULL DEFAULT 1,
+    position  INTEGER NOT NULL DEFAULT 0,
+    config    TEXT    NOT NULL DEFAULT '{}'
+  );
+`);
+
 // No auto-seed — user creates their own projects via the Task Manager UI.
 
 const jsonCol = (v: unknown, fallback: unknown[] = []): unknown[] => {
@@ -1596,6 +1608,151 @@ async function pumpPtyToWs(proc: Subprocess<"pipe", "pipe", "pipe">, ws: ServerW
 }
 
 // ===========================================================================
+// /api/dashboard/layout — widget visibility + order + per-widget config
+// ===========================================================================
+
+type WidgetLayoutRow = {
+  widget_id: string;
+  visible: number;
+  position: number;
+  config: string;
+};
+
+type WidgetLayoutEntry = {
+  widget_id: string;
+  visible: boolean;
+  position: number;
+  config: Record<string, unknown>;
+};
+
+// Default layout — which widgets show and in which order on first run.
+// The frontend registry is the source of truth for known widget_ids;
+// server just stores per-id rows.
+const DEFAULT_LAYOUT: Array<{ id: string; visible: boolean }> = [
+  { id: "operator",          visible: true  },
+  { id: "session",           visible: true  },
+  { id: "vitals",            visible: true  },
+  { id: "prs",               visible: true  },
+  { id: "tasks",             visible: true  },
+  { id: "claude",            visible: true  },
+  // Upcoming — hidden by default, users add them via the gallery drawer.
+  { id: "linear_inbox",      visible: false },
+  { id: "google_calendar",   visible: false },
+  { id: "photo_of_day",      visible: false },
+  { id: "apple_health",      visible: false },
+  { id: "tech_blogs",        visible: false },
+  { id: "now_playing",       visible: false },
+  { id: "twitter_bookmarks", visible: false },
+];
+
+function rowToEntry(r: WidgetLayoutRow): WidgetLayoutEntry {
+  let config: Record<string, unknown> = {};
+  try { config = JSON.parse(r.config || "{}"); } catch { /* noop */ }
+  return {
+    widget_id: r.widget_id,
+    visible: r.visible === 1,
+    position: r.position,
+    config,
+  };
+}
+
+function ensureDashboardSeed() {
+  const n = (db.prepare("SELECT COUNT(*) AS n FROM dashboard_layout").get() as { n: number }).n;
+  if (n > 0) return;
+  const stmt = db.prepare(
+    "INSERT INTO dashboard_layout (widget_id, visible, position, config) VALUES (?, ?, ?, '{}')"
+  );
+  DEFAULT_LAYOUT.forEach((w, i) => {
+    stmt.run(w.id, w.visible ? 1 : 0, i);
+  });
+}
+
+async function handleDashboardLayout(req: Request): Promise<Response> {
+  const url = new URL(req.url);
+  const p = url.pathname;
+  const patchMatch = p.match(/^\/api\/dashboard\/layout\/([a-z0-9_]+)$/i);
+
+  if (p === "/api/dashboard/layout") {
+    if (req.method === "GET") {
+      ensureDashboardSeed();
+      const rows = db.prepare(
+        "SELECT widget_id, visible, position, config FROM dashboard_layout ORDER BY position ASC, widget_id ASC"
+      ).all() as WidgetLayoutRow[];
+      return jsonResponse({ layout: rows.map(rowToEntry) });
+    }
+
+    if (req.method === "PUT") {
+      // Replace the entire layout. Body: { layout: [{widget_id, visible, position, config?}, ...] }
+      const body = (await req.json().catch(() => ({}))) as {
+        layout?: Array<{
+          widget_id: string;
+          visible?: boolean;
+          position?: number;
+          config?: Record<string, unknown>;
+        }>;
+      };
+      if (!Array.isArray(body.layout)) {
+        return jsonResponse({ error: "layout array required" }, 400);
+      }
+      const tx = db.transaction((entries: typeof body.layout) => {
+        db.prepare("DELETE FROM dashboard_layout").run();
+        const stmt = db.prepare(
+          "INSERT INTO dashboard_layout (widget_id, visible, position, config) VALUES (?, ?, ?, ?)"
+        );
+        entries!.forEach((e, i) => {
+          stmt.run(
+            e.widget_id,
+            e.visible === false ? 0 : 1,
+            typeof e.position === "number" ? e.position : i,
+            JSON.stringify(e.config ?? {}),
+          );
+        });
+      });
+      tx(body.layout);
+      const rows = db.prepare(
+        "SELECT widget_id, visible, position, config FROM dashboard_layout ORDER BY position ASC"
+      ).all() as WidgetLayoutRow[];
+      return jsonResponse({ layout: rows.map(rowToEntry) });
+    }
+  }
+
+  if (patchMatch && req.method === "PATCH") {
+    const widgetId = patchMatch[1]!;
+    const patch = (await req.json().catch(() => ({}))) as {
+      visible?: boolean;
+      position?: number;
+      config?: Record<string, unknown>;
+    };
+    // Upsert: insert with defaults if missing, then apply patch.
+    db.prepare(
+      "INSERT OR IGNORE INTO dashboard_layout (widget_id, visible, position, config) VALUES (?, 1, ?, '{}')"
+    ).run(widgetId, Date.now());
+    const fields: string[] = [];
+    const values: unknown[] = [];
+    if (typeof patch.visible === "boolean") {
+      fields.push("visible = ?"); values.push(patch.visible ? 1 : 0);
+    }
+    if (typeof patch.position === "number") {
+      fields.push("position = ?"); values.push(patch.position);
+    }
+    if (patch.config && typeof patch.config === "object") {
+      fields.push("config = ?"); values.push(JSON.stringify(patch.config));
+    }
+    if (fields.length > 0) {
+      db.prepare(
+        `UPDATE dashboard_layout SET ${fields.join(", ")} WHERE widget_id = ?`
+      ).run(...(values as any[]), widgetId);
+    }
+    const row = db.prepare(
+      "SELECT widget_id, visible, position, config FROM dashboard_layout WHERE widget_id = ?"
+    ).get(widgetId) as WidgetLayoutRow | undefined;
+    return jsonResponse(row ? rowToEntry(row) : { error: "not found" }, row ? 200 : 404);
+  }
+
+  return jsonResponse({ error: "method not allowed" }, 405);
+}
+
+// ===========================================================================
 // Router
 // ===========================================================================
 const server = Bun.serve<WsData, {}>({
@@ -1687,6 +1844,11 @@ const server = Bun.serve<WsData, {}>({
       if (p === "/api/open-in-cursor")  return await handleOpenInCursor(req);
       if (p === "/api/pick-folder")     return await handlePickFolder(req);
       if (p === "/api/reset")           return await handleReset(req);
+
+      // dashboard: /api/dashboard/layout (GET/PUT) + /api/dashboard/layout/:id (PATCH)
+      if (/^\/api\/dashboard\/layout(\/[a-z0-9_]+)?$/i.test(p)) {
+        return await handleDashboardLayout(req);
+      }
 
       // projects: /api/projects  and /api/projects/:id
       if (/^\/api\/projects(\/\d+)?$/.test(p))          return await handleProjects(req);
