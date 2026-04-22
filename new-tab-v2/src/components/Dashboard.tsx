@@ -19,8 +19,19 @@ import { dashboardApi, type WidgetLayoutEntry } from "@/lib/api"
 import { widgetRegistry, widgetIds, type WidgetDef } from "@/widgets"
 import { useDashboardStore } from "@/stores/dashboard"
 
+/** Fallback layout derived from the registry. Used when the server endpoint
+ *  is unreachable (old server, offline, etc.) so the page still renders. */
+function fallbackLayout(): WidgetLayoutEntry[] {
+  return widgetIds.map((id, i) => ({
+    widget_id: id,
+    visible: widgetRegistry[id].status === "stable",
+    position: i,
+    config: {},
+  }))
+}
+
 function resolvedLayout(layout: WidgetLayoutEntry[] | undefined): WidgetLayoutEntry[] {
-  if (!layout) return []
+  if (!layout || layout.length === 0) return fallbackLayout()
   // Filter to known widget ids so a stale server layout can't render orphans.
   return layout.filter((e) => widgetRegistry[e.widget_id])
 }
@@ -31,13 +42,15 @@ export function Dashboard() {
   const galleryOpen = useDashboardStore((s) => s.galleryOpen)
   const setGalleryOpen = useDashboardStore((s) => s.setGalleryOpen)
 
-  const { data } = useQuery({
+  const { data, isError } = useQuery({
     queryKey: ["dashboard-layout"],
     queryFn: dashboardApi.getLayout,
     staleTime: Infinity,
+    retry: 0,
   })
 
   const layout = resolvedLayout(data?.layout)
+  const serverMissing = isError
 
   const visible = useMemo(
     () =>
@@ -121,6 +134,16 @@ export function Dashboard() {
 
   return (
     <>
+      {serverMissing ? (
+        <div className="widget-banner" role="status">
+          <span className="widget-banner-dot" aria-hidden="true"></span>
+          <span>
+            Server missing the <code>/api/dashboard/layout</code> endpoint — showing
+            defaults. Restart the Bun server (or relaunch New&nbsp;Tab Helper.app)
+            so edit-mode changes can persist.
+          </span>
+        </div>
+      ) : null}
       <div className="widget-grid" data-edit-mode={editMode || undefined}>
         <DndContext sensors={sensors} onDragEnd={onDragEnd}>
           <SortableContext

@@ -10,6 +10,40 @@
   gap: var(--space-md);
 }
 
+/* Banner shown when the layout endpoint is unreachable — explains why
+   "add widget" and drag-reorder aren't persisting. */
+.widget-banner {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  padding: var(--space-xs) var(--space-md);
+  border-radius: var(--r-md);
+  border: 1px solid color-mix(in oklch, var(--accent) 30%, var(--border));
+  background: color-mix(in oklch, var(--accent) 6%, var(--surface));
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  color: var(--text-dim);
+}
+
+.widget-banner code {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: color-mix(in oklch, var(--surface-2) 70%, transparent);
+  color: var(--text);
+}
+
+.widget-banner-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 10px color-mix(in oklch, var(--accent) 70%, transparent);
+  flex-shrink: 0;
+}
+
 .widget-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr));
